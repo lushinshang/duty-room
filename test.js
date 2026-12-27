@@ -45,6 +45,17 @@ check('儲存空間滿了，新紀錄在關閉頁面前仍讀得到', () => {
   globalThis.localStorage = { getItem: () => old, setItem: () => { throw new Error('QuotaExceeded'); } };
   const r = make([round(1, ['K1'])], []);
   assert.equal(X.save(r), false); assert.deepEqual(X.load(), r);
+  // 空間恢復後改回讀寫瀏覽器
+  globalThis.localStorage.setItem = () => {};
+  assert.equal(X.save(r), true); assert.deepEqual(X.load(), X.blank());
+  delete globalThis.localStorage;
+});
+check('讀不懂的舊資料會留備份，不會直接被蓋掉', () => {
+  const box = { 'duty-room': '{"version":2,"rounds":[{"seed":null}]}' };
+  globalThis.localStorage = { getItem: (k) => (k in box ? box[k] : null), setItem: (k, v) => { box[k] = v; } };
+  const text = box['duty-room'];
+  X.save(Object.assign(X.load(), {}));
+  assert.equal(box['duty-room-unreadable'], text); assert.deepEqual(X.load(), X.blank());
   delete globalThis.localStorage;
 });
 check('不認得的欄位不會被帶進來', () => {

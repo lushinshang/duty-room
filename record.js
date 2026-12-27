@@ -102,7 +102,10 @@
     if (!stored) return memory; // 上次沒寫進去，瀏覽器裡的是舊資料
     try {
       const text = localStorage.getItem(KEY);
-      return text === null ? blank() : parse(text) || blank();
+      if (text === null) return blank();
+      const record = parse(text);
+      if (!record) localStorage.setItem(KEY + '-unreadable', text); // 讀不懂的先留一份，免得下次存檔蓋掉
+      return record || blank();
     } catch (e) { return memory; }
   }
   // 回傳有沒有真的存進瀏覽器；停用儲存時只保留到關閉頁面

@@ -65,7 +65,7 @@
   function begin(seed) {
     if (seed === undefined) {
       const wanted = Number(new URLSearchParams(location.search).get('seed'));
-      if (wanted > 0 && !lastCombo) state = R.create(wanted);
+      if (Number.isSafeInteger(wanted) && wanted > 0 && !lastCombo) state = R.create(wanted);
       else do { state = R.create(1 + Math.floor(Math.random() * 999999)); } while (combo() === lastCombo);
     } else state = R.create(seed);
     lastCombo = combo();
