@@ -5,23 +5,13 @@
   const C = window.Content;
   const app = document.getElementById('app');
   const live = document.getElementById('live');
-  const KEY = 'duty-room';
+  const Rec = window.Record;
+  const LEVEL = 1;
   const START = 2 * 60 + 15; // 02:15
 
   let state = null;
   let backup = 6;
   let lastCombo = '';
-
-  // —— 本機紀錄 ——
-  const blank = () => ({ plays: 0, outcomes: { success: 0, costly: 0, lost: 0 }, k: {}, lastQuiz: [] });
-  let memoryRecord = blank();
-  function load() {
-    try { return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY))); } catch (e) { return memoryRecord; }
-  }
-  function save(record) {
-    memoryRecord = record;
-    try { localStorage.setItem(KEY, JSON.stringify(record)); } catch (e) { /* 瀏覽器停用儲存時，只保留到關閉頁面 */ }
-  }
 
   // —— 小工具 ——
   const clock = (minute) => {
@@ -56,19 +46,19 @@
 
   // —— 開場 ——
   function intro() {
-    const r = load();
-    const mistakes = Object.keys(r.k).sort((a, b) => r.k[b] - r.k[a]).slice(0, 3);
+    const r = Rec.summary(Rec.load(), LEVEL);
+    const mistakes = Object.keys(r.k).filter((k) => r.k[k] && C.KNOWLEDGE[k]).sort((a, b) => r.k[b] - r.k[a]).slice(0, 3);
     show('<main class="wrap page night"><p><a href="../index.html">資安值班室</a>，第 1 關：勒索之夜</p><p class="clock">02:15</p><h1>兩套系統同時被加密</h1>' +
       '<p>你是清源自來水公司今晚的資安主管。派工調度和管網資料都打不開，桌面留著勒索信，加密還在蔓延。</p>' +
       '<p>公司是經指定的關鍵基礎設施提供者。你手上有 16 點人力、三份備份，和目的事業主管機關的通報窗口。</p>' +
       '<p>每個動作都會花掉時間或點數。看資料和思考不花時間。</p>' +
       '<div class="row"><button class="main" id="go">接手值班</button></div>' +
       '<details><summary>名詞</summary><div class="item">' + glossary() + '</div></details>' +
-      (r.plays ? '<details open><summary>你的紀錄</summary><div class="item"><p>玩過 ' + r.plays + ' 局：守住 ' + r.outcomes.success + '、慘勝 ' + r.outcomes.costly + '、失守 ' + r.outcomes.lost + '。</p>' +
+      (r.plays || r.answered ? '<details open><summary>你的紀錄</summary><div class="item"><p>玩過 ' + r.plays + ' 局：守住 ' + r.outcomes.success + '、慘勝 ' + r.outcomes.costly + '、失守 ' + r.outcomes.lost + '。' + (r.answered ? '題目答對 ' + r.correct + '／' + r.answered + ' 題。' : '') + '</p>' +
         (mistakes.length ? '<p>最常卡住：' + mistakes.map((k) => C.KNOWLEDGE[k].title + '（' + r.k[k] + ' 局）').join('、') + '。</p>' : '') +
-        '<p style="margin-top:8px"><button class="quiet" id="clear">清除紀錄</button></p></div></details>' : '') + '</main>');
+        '<p>複習安排、下載與匯入紀錄都在<a href="../index.html">首頁</a>。</p><p style="margin-top:8px"><button class="quiet" id="clear">清除紀錄</button></p></div></details>' : '') + '</main>');
     on('go', () => begin());
-    on('clear', () => { save(blank()); intro(); });
+    on('clear', () => { if (confirm('所有關卡的紀錄都會清除，無法復原。想保留的話，先到首頁下載。要清除嗎？')) { Rec.save(Rec.blank()); intro(); } });
   }
   const glossary = () => '<p><b>RPO</b>：最多能接受遺失多久的資料。</p><p><b>RTO</b>：目標在多久內恢復。</p><p><b>MTD</b>：業務能忍受的最長中斷。</p><p class="note">RTO 和 MTD 是這個遊戲的情境值，和法規的處理時限無關。</p>';
 
@@ -146,12 +136,10 @@
 
   function finish() {
     const end = R.settle(state);
-    const record = load();
+    const record = Rec.load();
     const ks = [...new Set(end.flaws.map((f) => f.k).filter((k) => k !== 'TIME'))];
-    record.plays++;
-    record.outcomes[end.outcome]++;
-    for (const k of ks) record.k[k] = (record.k[k] || 0) + 1;
-    save(record);
+    record.rounds.push({ at: new Date().toISOString(), level: LEVEL, seed: state.seed, outcome: end.outcome, ks });
+    Rec.save(record);
     debrief(end, ks);
   }
 
@@ -206,12 +194,18 @@
     on('same', () => begin(state.seed));
   }
 
-  // —— 關末 3 題 ——
+  // —— 關末 3 題與複習題 ——
   function quiz() {
-    const record = load();
-    const questions = C.pickQuiz(Math.random, record.lastQuiz);
-    record.lastQuiz = questions.map((q) => q.id);
-    save(record);
+    // 每種題型避開最近做過的那一題
+    const last = {};
+    for (const a of Rec.load().answers) if (a.level === LEVEL) last[a.q[0]] = a.q;
+    askAll(C.pickQuiz(Math.random, Object.values(last)), false);
+  }
+
+  const dueQuestions = () => Rec.pickReview(Rec.load(), LEVEL, C.QUIZ, new Date());
+
+  function askAll(questions, reviewing) {
+    const total = questions.length;
     const results = [];
 
     function ask(n) {
@@ -219,7 +213,7 @@
       const multi = q.type === 'multi';
       const order = q.options.map((_, i) => i);
       for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-      show('<main class="wrap page"><h1>第 ' + (n + 1) + ' 題，共 3 題</h1><p>' + C.QUIZ_TYPES[n].name + (multi ? '。全部選對才算答對。' : '') + '</p>' +
+      show('<main class="wrap page"><h1>' + (reviewing ? '複習' : '') + '第 ' + (n + 1) + ' 題，共 ' + total + ' 題</h1><p>' + C.QUIZ_TYPES.find((t) => t.id === q.type).name + (multi ? '。全部選對才算答對。' : '') + '</p>' +
         '<fieldset class="question"><legend hidden>選項</legend><p>' + q.text + '</p>' + (q.figure || '') +
         order.map((i) => '<label class="option" data-i="' + i + '"><input type="' + (multi ? 'checkbox' : 'radio') + '" name="o" value="' + i + '"><span>' + q.options[i] + '</span></label>').join('') + '</fieldset>' +
         '<div id="feedback"></div><div class="row"><button class="main" id="check" disabled>看解答</button></div></main>');
@@ -231,6 +225,9 @@
         const picked = chosen();
         const ok = C.grade(q, picked);
         results.push(ok);
+        const record = Rec.load();
+        record.answers.push({ at: new Date().toISOString(), level: LEVEL, q: q.id, ok, ks: q.k });
+        Rec.save(record);
         inputs.forEach((x) => {
           const i = Number(x.value);
           const label = x.closest('.option');
@@ -243,15 +240,25 @@
         });
         document.getElementById('feedback').innerHTML = '<h2>' + (ok ? '答對了' : '這題沒答對') + '</h2><p>' + q.explain + '</p><p class="note">出處：' + link(q.source) + '，' + q.where + '</p>';
         live.textContent = (ok ? '答對了。' : '這題沒答對。') + q.explain;
-        check.textContent = n < 2 ? '下一題' : '看結果';
-        check.onclick = () => (n < 2 ? ask(n + 1) : done());
+        check.textContent = n < total - 1 ? '下一題' : '看結果';
+        check.onclick = () => (n < total - 1 ? ask(n + 1) : done());
         check.scrollIntoView({ block: 'nearest' });
       };
     }
 
     function done() {
-      show('<main class="wrap page"><h1>3 題答對 ' + results.filter(Boolean).length + ' 題</h1>' +
-        '<p>這只是即時回饋。想知道有沒有真的記住，過 3 到 7 天再做沒看過的同主題題目。</p>' +
+      const score = '<main class="wrap page"><h1>' + total + ' 題答對 ' + results.filter(Boolean).length + ' 題</h1>';
+      if (reviewing) {
+        const more = dueQuestions();
+        show(score + '<p>答錯的觀念 3 天後再複習。答對的 7 天後再確認一次，兩次都對就不再提醒。</p>' +
+          '<p>題庫還小，同一題可能再出現。記得答案不等於會用，請說得出理由。</p>' +
+          '<div class="row">' + (more.length ? '<button class="main" id="more">再複習 ' + more.length + ' 題</button>' : '') + '<button class="' + (more.length ? 'quiet' : 'main') + '" id="again">玩一局</button></div><p><a href="../index.html">回首頁看複習安排</a></p></main>');
+        on('more', () => askAll(more, true));
+        on('again', () => begin());
+        return;
+      }
+      show(score +
+        '<p>這只是即時回饋。想知道有沒有真的記住，過 3 到 7 天再做沒看過的同主題題目。' + (results.includes(false) ? '答錯的觀念已排進首頁的複習清單。' : '') + '</p>' +
         '<p>下一局的入侵時間、備份狀況和系統相依關係都可能不同。</p>' +
         '<div class="row"><button class="main" id="again">再玩一局</button><button class="quiet" id="home">回本關開頭</button></div><p><a href="../index.html">看其他關卡</a></p></main>');
       on('again', () => begin());
@@ -260,5 +267,7 @@
     ask(0);
   }
 
-  intro();
+  const due = new URLSearchParams(location.search).has('review') ? dueQuestions() : [];
+  if (due.length) askAll(due, true);
+  else intro();
 })();

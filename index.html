@@ -24,6 +24,17 @@ a.level h2 { font-size: 1.7rem; line-height: 1.3; }
 a.level .state { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 a.level:hover { background: #ffe0a3; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+section { margin-top: 40px; }
+section h2 { font-size: 1.25rem; font-weight: 600; }
+section p { margin-top: 6px; max-width: 38em; }
+section ul { margin: 10px 0 0; padding-left: 1.2em; }
+section li { border: 0; padding: 3px 0; }
+section li span { color: var(--soft); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.row > * { font: inherit; color: var(--pale); background: none; border: 2px solid var(--soft); border-radius: 5px; padding: 9px 18px; cursor: pointer; text-decoration: none; }
+.row > :hover { background: #1f4756; }
+.row > .due { border-color: var(--lamp); color: var(--lamp); font-weight: 600; }
+[hidden] { display: none !important; }
 footer { margin-top: 40px; color: var(--soft); font-size: .92rem; }
 footer p + p { margin-top: 8px; }
 @media (max-width: 520px) {
@@ -38,6 +49,7 @@ footer p + p { margin-top: 8px; }
 <main>
   <h1>資安值班室</h1>
   <p class="lead">今晚由你值班。處理一場資安事件，承擔自己決定的後果，再回頭看為什麼。內容對應 iPAS 資安工程師中級的主題。</p>
+  <section id="review" hidden></section>
   <ol>
     <li><a class="level" href="level1/index.html"><span>第 1 關</span><h2>勒索之夜</h2><span class="state">開始值班</span><p>兩套系統同時被加密。先止血、先取證，還是先還原？</p></a></li>
     <li><div class="level"><span>第 2 關</span><h2>內網迷宮</h2><span class="state">尚未開放</span><p>身分與存取、零信任、密碼</p></div></li>
@@ -47,10 +59,86 @@ footer p + p { margin-top: 8px; }
     <li><div class="level"><span>第 6 關</span><h2>停不下來的工廠</h2><span class="state">尚未開放</span><p>工控系統資安</p></div></li>
     <li><div class="level"><span>第 7 關</span><h2>失控的助理</h2><span class="state">尚未開放</span><p>AI 資安</p></div></li>
   </ol>
+  <section id="records">
+    <h2>遊玩紀錄</h2>
+    <p id="total"></p>
+    <div class="row"><button id="download">下載紀錄</button><button id="import">匯入紀錄</button></div>
+    <input type="file" id="file" accept=".json,application/json" aria-label="選擇紀錄檔" hidden>
+    <p id="message" role="status"></p>
+  </section>
   <footer>
     <p>個人學習專案，與 iPAS 及主辦單位無關。題目皆為自編，不是官方試題。情境經過簡化，實際事件請依所屬機關的程序與現行法規處理。</p>
-    <p>遊玩紀錄只存在你的瀏覽器，不會上傳。</p>
+    <p>遊玩紀錄不會上傳。</p>
   </footer>
 </main>
+<script src="record.js"></script>
+<script src="level1/content.js"></script>
+<script>
+(function () {
+  'use strict';
+  const Rec = window.Record;
+  const LEVELS = { 1: window.Content };
+  const el = (id) => document.getElementById(id);
+  const count = (r) => { const s = Rec.summary(r); return s.plays + ' 局、' + s.answered + ' 題'; };
+  const isEmpty = (r) => count(r) === count(Rec.blank());
+  const pad = (n) => String(n).padStart(2, '0');
+  const date = (d) => (d.getMonth() + 1) + '/' + d.getDate();
+  const title = (w) => LEVELS[w.level].KNOWLEDGE[w.k].title;
+
+  function render() {
+    const record = Rec.load();
+    const empty = isEmpty(record);
+    const now = new Date();
+    const s = Rec.summary(record);
+    el('total').textContent = empty
+      ? '這個瀏覽器還沒有紀錄。在別處玩過的話，可以匯入下載的紀錄檔。'
+      : '玩過 ' + s.plays + ' 局，題目答對 ' + s.correct + '／' + s.answered + ' 題。紀錄只在這個瀏覽器裡，換電腦或清除瀏覽資料前請先下載。';
+    el('download').hidden = empty;
+    el('review').hidden = empty;
+    const all = Rec.review(record).filter((w) => LEVELS[w.level] && LEVELS[w.level].KNOWLEDGE[w.k]);
+    const due = all.filter((w) => w.due <= Rec.day(now));
+    if (due.length) {
+      const level = due[0].level;
+      const n = Rec.pickReview(record, level, LEVELS[level].QUIZ, now).length;
+      el('review').innerHTML = '<h2>今天該複習</h2><ul>' + due.map((w) => '<li>' + title(w) + ' <span>錯過 ' + w.wrong + ' 次' + (w.last ? '，最近一次 ' + date(new Date(w.last)) : '') + '</span></li>').join('') +
+        '</ul><div class="row"><a class="due" href="level' + level + '/index.html?review=1">做 ' + n + ' 題複習</a></div>';
+    } else {
+      // 日期序號以 UTC 換算，所以用 UTC 取回月日
+      const next = all.length ? new Date(all[0].due * 864e5) : null;
+      el('review').innerHTML = '<h2>今天沒有要複習的</h2><p>' + (next
+        ? '下一個是「' + title(all[0]) + '」，' + (next.getUTCMonth() + 1) + '/' + next.getUTCDate() + ' 再來。'
+        : '目前沒有待補的觀念。') + '</p>';
+    }
+  }
+
+  el('download').onclick = () => {
+    const d = new Date();
+    const url = URL.createObjectURL(new Blob([JSON.stringify(Rec.load(), null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'duty-room-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  };
+  el('import').onclick = () => el('file').click();
+  el('file').onchange = async () => {
+    const file = el('file').files[0];
+    if (!file) return;
+    const text = await file.text();
+    el('file').value = '';
+    const incoming = Rec.parse(text);
+    if (!incoming) { el('message').textContent = '這不是資安值班室的紀錄檔，或內容已損壞。現有紀錄沒有變動。'; return; }
+    const current = Rec.load();
+    if (!isEmpty(current) && !confirm('匯入會覆蓋現有紀錄（' + count(current) + '），換成檔案裡的 ' + count(incoming) + '。要匯入嗎？')) return;
+    const saved = Rec.save(incoming);
+    render();
+    el('message').textContent = saved ? '已匯入 ' + count(incoming) + '。' : '瀏覽器不允許儲存，匯入的紀錄關閉頁面後就會消失。';
+  };
+  // 從關卡按上一頁回來時也要更新
+  window.addEventListener('pageshow', render);
+})();
+</script>
 </body>
 </html>
