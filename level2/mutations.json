@@ -1,0 +1,97 @@
+[
+  {
+    "k": "K1",
+    "find": "s.flaws.push({ k, step: cause, reviewStep, type, stall });",
+    "replace": "if (k !== 'K1') s.flaws.push({ k, step: cause, reviewStep, type, stall });"
+  },
+  {
+    "k": "K2",
+    "find": "s.flaws.push({ k, step: cause, reviewStep, type, stall });",
+    "replace": "if (k !== 'K2') s.flaws.push({ k, step: cause, reviewStep, type, stall });"
+  },
+  {
+    "k": "K3",
+    "find": "s.flaws.push({ k, step: cause, reviewStep, type, stall });",
+    "replace": "if (k !== 'K3') s.flaws.push({ k, step: cause, reviewStep, type, stall });"
+  },
+  {
+    "k": "K4",
+    "find": "s.flaws.push({ k, step: cause, reviewStep, type, stall });",
+    "replace": "if (k !== 'K4') s.flaws.push({ k, step: cause, reviewStep, type, stall });"
+  },
+  {
+    "k": "K5",
+    "find": "s.flaws.push({ k, step: cause, reviewStep, type, stall });",
+    "replace": "if (k !== 'K5') s.flaws.push({ k, step: cause, reviewStep, type, stall });"
+  },
+  {
+    "k": "K6",
+    "find": "s.flaws.push({ k, step: cause, reviewStep, type, stall });",
+    "replace": "if (k !== 'K6') s.flaws.push({ k, step: cause, reviewStep, type, stall });"
+  },
+  {
+    "k": "K7",
+    "find": "s.flaws.push({ k, step: cause, reviewStep, type, stall });",
+    "replace": "if (k !== 'K7') s.flaws.push({ k, step: cause, reviewStep, type, stall });"
+  },
+  {
+    "k": "K8",
+    "find": "s.flaws.push({ k, step: cause, reviewStep, type, stall });",
+    "replace": "if (k !== 'K8') s.flaws.push({ k, step: cause, reviewStep, type, stall });"
+  },
+  {
+    "k": "leak",
+    "find": "trace: s.scanned ?",
+    "replace": "trace: true ?"
+  },
+  {
+    "k": "unneeded",
+    "find": "mark('K1', a === 'deny' ? 'denied' : 'unneeded', 1);",
+    "replace": "if (a === 'deny' || !t.slack) mark('K1', a === 'deny' ? 'denied' : 'unneeded', 1);"
+  },
+  {
+    "k": "deadline",
+    "find": "else if (a === 'return' && !t.slack) mark(k, 'late', 1);",
+    "replace": "else if (a === 'deny' && !t.slack) mark(k, 'noRetry', 1);"
+  },
+  {
+    "k": "partner",
+    "find": "fix: 'vendor', k: 'K6'",
+    "replace": "fix: 'vendor', k: 'K5'"
+  },
+  {
+    "k": "sameDecision",
+    "find": "if (round === 4 && s.keys !== 'vault')",
+    "replace": "if (round === 4 && s.keys !== 'vault' && !keyOps.includes(s.history[5].action))"
+  },
+  {
+    "k": "host",
+    "find": "t.device.includes('未納管')",
+    "replace": "t.device === '私人機，未納管'"
+  },
+  {
+    "k": "wrongSide",
+    "find": "if (a !== dropOld && a !== 'dropBoth')",
+    "replace": "if (a !== dropNew && a !== dropOld && a !== 'dropBoth')"
+  },
+  {
+    "k": "dropBoth",
+    "find": "if (a === dropNew || a === 'dropBoth')",
+    "replace": "if (a === dropNew)"
+  },
+  {
+    "k": "repeat",
+    "find": "s.flaws.push({ k, step: cause, reviewStep, type, stall });",
+    "replace": "if (!s.flaws.some(f => f.type === type)) s.flaws.push({ k, step: cause, reviewStep, type, stall });"
+  },
+  {
+    "k": "fieldVPN",
+    "find": "const shut = ['offline', 'inside', 'field'].includes(a);",
+    "replace": "const shut = ['offline', 'inside', 'field'].includes(a) || (s.combo.site === '外勤' && a === 'intranet');"
+  },
+  {
+    "k": "lostCause",
+    "find": "lostIndex = index;",
+    "replace": "lostIndex = s.flaws.findIndex(item => item.step === f.step);"
+  }
+]

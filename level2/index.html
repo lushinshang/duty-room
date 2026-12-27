@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資安值班室｜第 2 關 內網迷宮</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+:root { --screen: #102b36; --wire: #90dcd3; --paper: #fffdf6; }
+body { overflow-wrap: anywhere; }
+.night .map { margin: 22px 0; border: 1px solid #42616a; }
+.night h1 { letter-spacing: .06em; }
+.map { background: var(--screen); color: #e4f3f3; border-radius: 9px; overflow: hidden; }
+.map svg { width: 100%; display: block; margin: auto; max-width: 510px; }
+.map text { font-family: inherit; text-anchor: middle; fill: currentColor; }
+.map figcaption, .readout { padding: 9px 15px; font-size: .93rem; border-top: 1px solid #446471; }
+.readout b, .map strong { color: var(--lamp); }
+figure { margin: 0; }
+.desk { padding-block: 24px 52px; display: grid; grid-template-columns: minmax(0,1.08fr) minmax(0,1fr); gap: 24px; align-items: start; }
+.bar { background: var(--ink); color: white; }
+.bar .wrap, .strip { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 5px 12px; padding-block: 12px; }
+.bar h1 { font-size: 1.3rem; }
+.bar b { color: var(--lamp); }
+.track { display: flex; gap: 4px; }
+.track i { width: 21px; height: 8px; border: 1px solid #95b5b9; }
+.track i.past { background: var(--wire); }
+.track i.now { background: var(--lamp); border-color: var(--lamp); }
+.sheet { background: var(--paper); padding: 16px 20px 20px; border-top: 5px solid var(--water); box-shadow: 0 3px 4px #14303b14; }
+.sheet h2 { font-size: 1.35rem; margin-bottom: 6px; }
+.sheet p + p, .sheet details, .desk details:first-of-type { margin-top: 12px; }
+.sheet .strip { padding-top: 0; font-weight: 600; color: var(--soft); font-size: .94rem; }
+dl { margin: 12px 0; display: grid; grid-template-columns: 5em 1fr; }
+dt, dd { margin: 0; padding: 5px 0; border-top: 1px dotted var(--line); }
+dt { color: var(--soft); }
+.choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 16px; }
+.bar h1:focus { outline: none; box-shadow: none; }
+.act { border: 2px solid var(--ink); border-radius: 5px; background: var(--sheet); padding: 10px; line-height: 1.45; text-align: left; min-height: 48px; }
+.act:hover { background: #fff1cb; }
+.act small { display: block; color: var(--soft); font-size: .88rem; }
+.bulletin { margin: 12px 0; padding-left: 12px; border-left: 4px solid var(--water); }
+.log { padding: 0; list-style: none; }
+.log li { padding: 6px 0; border-top: 1px dashed var(--line); }
+.page table { table-layout: fixed; }
+.page td:first-child { width: 4em; }
+.page td:nth-child(2) { width: 37%; }
+.truth .map { margin: 12px 0; }
+@media(max-width:820px) {
+  html { scroll-padding-top: 85px; }
+  .bar { position: sticky; top: 0; z-index: 1; }
+  .desk { grid-template-columns: minmax(0,1fr); gap: 14px; max-width: 600px; padding-top: 12px; }
+  .desk .work { grid-row: 2; }
+  .secondary { grid-row: 3; }
+  .sheet { padding: 12px; }
+  .track i { width: 10px; }
+  .track { gap: 2px; }
+  .bar .wrap { padding-block: 8px; }
+  .map figcaption, .readout { padding: 7px 10px; }
+}
+@media(min-width:821px) {
+  .work { grid-row: 1 / span 2; grid-column: 2; }
+  .secondary { grid-column: 1; }
+}
+@media(max-width:400px) {
+  .bar h1 { font-size: 1.1rem; }
+  .act { padding: 8px; }
+  .question { padding: 13px; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="live" aria-live="polite"></div>
+<noscript>請開啟瀏覽器的 JavaScript 再接班。</noscript>
+<script src="../record.js"></script>
+<script src="rules.js"></script>
+<script src="content.js"></script>
+<script src="../shared/shell.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
