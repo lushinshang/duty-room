@@ -1,0 +1,47 @@
+[
+  {
+    "k": "K1",
+    "find": "flaws.push({ k, step: at, type, lot });",
+    "replace": "if (k !== 'K1') flaws.push({ k, step: at, type, lot });"
+  },
+  {
+    "k": "K2",
+    "find": "flaws.push({ k, step: at, type, lot });",
+    "replace": "if (k !== 'K2') flaws.push({ k, step: at, type, lot });"
+  },
+  {
+    "k": "K3",
+    "find": "flaws.push({ k, step: at, type, lot });",
+    "replace": "if (k !== 'K3') flaws.push({ k, step: at, type, lot });"
+  },
+  {
+    "k": "K4",
+    "find": "flaws.push({ k, step: at, type, lot });",
+    "replace": "if (k !== 'K4') flaws.push({ k, step: at, type, lot });"
+  },
+  {
+    "k": "K5",
+    "find": "if (!cloud) fault('K5', step('cloud'), c.door);",
+    "replace": "if (!cloud && ch.cloud !== 'delegate') fault('K5', step('cloud'), c.door);"
+  },
+  {
+    "k": "K6",
+    "find": "flaws.push({ k, step: at, type, lot });",
+    "replace": "if (k !== 'K6') flaws.push({ k, step: at, type, lot });"
+  },
+  {
+    "k": "K7",
+    "find": "flaws.push({ k, step: at, type, lot });",
+    "replace": "if (k !== 'K7') flaws.push({ k, step: at, type, lot });"
+  },
+  {
+    "k": "K8",
+    "find": "flaws.push({ k, step: at, type, lot });",
+    "replace": "if (k !== 'K8') flaws.push({ k, step: at, type, lot });"
+  },
+  {
+    "k": "leak",
+    "find": "phase: phase(s), time: s.time, ended: s.ended,",
+    "replace": "phase: phase(s), time: s.time, ended: s.ended, next: s.combo.order[s.lot],"
+  }
+]
