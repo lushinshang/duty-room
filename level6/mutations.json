@@ -1,0 +1,67 @@
+[
+  {
+    "k": "K1",
+    "find": "charge({ k, type, step });",
+    "replace": "if (k !== 'K1') charge({ k, type, step });"
+  },
+  {
+    "k": "K2",
+    "find": "charge({ k, type, step });",
+    "replace": "if (k !== 'K2') charge({ k, type, step });"
+  },
+  {
+    "k": "K3",
+    "find": "charge({ k, type, step });",
+    "replace": "if (k !== 'K3') charge({ k, type, step });"
+  },
+  {
+    "k": "K4",
+    "find": "charge({ k, type, step });",
+    "replace": "if (k !== 'K4') charge({ k, type, step });"
+  },
+  {
+    "k": "K5",
+    "find": "charge({ k, type, step });",
+    "replace": "if (k !== 'K5') charge({ k, type, step });"
+  },
+  {
+    "k": "K6",
+    "find": "charge({ k, type, step });",
+    "replace": "if (k !== 'K6') charge({ k, type, step });"
+  },
+  {
+    "k": "K7",
+    "find": "charge({ k, type, step });",
+    "replace": "if (k !== 'K7') charge({ k, type, step });"
+  },
+  {
+    "k": "K8",
+    "find": "charge({ k, type, step });",
+    "replace": "if (k !== 'K8') charge({ k, type, step });"
+  },
+  {
+    "k": "leak",
+    "find": "time: s.time, ended: s.ended, history,",
+    "replace": "time: s.time, ended: s.ended, history, secret: c.line,"
+  },
+  {
+    "k": "TIME",
+    "find": "k: 'TIME', type, step: at",
+    "replace": "k: 'K1', type, step: at"
+  },
+  {
+    "k": "effectStep",
+    "find": "effectStep: step",
+    "replace": "effectStep: flaw.step"
+  },
+  {
+    "k": "supportOrder",
+    "find": "a.effectStep - b.effectStep",
+    "replace": "a.step - b.step"
+  },
+  {
+    "k": "duplicateSupport",
+    "find": "...new Set(flaws.filter",
+    "replace": "...(flaws.filter"
+  }
+]
