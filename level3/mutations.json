@@ -1,0 +1,47 @@
+[
+  {
+    "k": "K1",
+    "find": "const k1 = (...args) => add('K1', step, ...args);",
+    "replace": "const k1 = () => {};"
+  },
+  {
+    "k": "K2",
+    "find": "const k2 = (...args) => add('K2', step, ...args);",
+    "replace": "const k2 = () => {};"
+  },
+  {
+    "k": "K3",
+    "find": "const k3 = (...args) => add('K3', step, ...args);",
+    "replace": "const k3 = () => {};"
+  },
+  {
+    "k": "K4",
+    "find": "const k4 = (...args) => add('K4', step, ...args);",
+    "replace": "const k4 = () => {};"
+  },
+  {
+    "k": "K5",
+    "find": "const k5 = (...args) => add('K5', step, ...args);",
+    "replace": "const k5 = () => {};"
+  },
+  {
+    "k": "K6",
+    "find": "const k6 = (...args) => add('K6', step, ...args);",
+    "replace": "const k6 = () => {};"
+  },
+  {
+    "k": "K7",
+    "find": "const k7 = (...args) => add('K7', step, ...args);",
+    "replace": "const k7 = () => {};"
+  },
+  {
+    "k": "K8",
+    "find": "const k8 = (...args) => add('K8', step, ...args);",
+    "replace": "const k8 = () => {};"
+  },
+  {
+    "k": "leak",
+    "find": "q, phase, budget: s.budget, people: s.people, limit: limits[q],",
+    "replace": "q, phase, budget: s.budget, people: s.people, limit: limits[q], hidden: c.AB,"
+  }
+]

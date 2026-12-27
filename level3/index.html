@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資安值班室｜董事會預算</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+:root { --mint: #94ded1; --navy: #102936; }
+body { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+button { line-height: 1.45; }
+.night h1 { font-size: clamp(2.5rem,8vw,4rem); color: var(--lamp); }
+.night .cover { max-width: 440px; margin-top: 24px; }
+.cover svg { border: 1px solid #59747b; }
+.top { background: var(--ink); color: white; }
+.ribbon { padding-block: 13px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; align-items: center; }
+.ribbon strong { color: var(--lamp); font-size: 1.32rem; }
+.ribbon label { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
+meter { width: 100%; display: block; height: 10px; border: 0; background: #425e67; }
+meter::-webkit-meter-bar { background: #425e67; border: 0; }
+meter::-webkit-meter-optimum-value { background: var(--mint); }
+meter::-moz-meter-bar { background: var(--mint); }
+.board { display:grid; grid-template-columns: minmax(0,1.03fr) minmax(0,1fr); gap: 26px; padding-block: 20px 55px; align-items: start; }
+.chart { display: block; width: 100%; background: var(--navy); border-radius: 6px 6px 0 0; }
+.chart text { fill: #d9edeb; font: 14px sans-serif; }
+.chart .pin { fill: var(--navy); font-weight: bold; }
+.ledger { background: var(--sheet); width: 100%; border-collapse: collapse; line-height: 1.45; font-size: .93rem; }
+.ledger th, .ledger td { padding: 8px 6px; text-align: right; border-bottom: 1px solid var(--panel); }
+.ledger th:first-child { text-align: left; }
+.ledger thead { background: #bad0d1; }
+.ledger tr[data-now] { background: #ffedc7; }
+.ledger b { color: #135d69; margin-right: 4px; }
+.mapnote { background: var(--sheet); padding: 8px 10px; }
+.work > * + *, .agenda > * + *, .reference > details, .truth > * + * { margin-top: 12px; }
+.agenda h1 { font-size: 1.65rem; }
+.agenda h1:focus { outline: none; box-shadow: none; }
+.lead { color: var(--soft); font-weight: 600; }
+.memo { background: var(--sheet); padding: 13px 16px; border-left: 5px solid var(--water); }
+.memo p + p, .item p + p { margin-top: 6px; }
+.choices { display: grid; gap: 8px; }
+.choices button { border: 1.5px solid var(--ink); background: var(--sheet); text-align: left; padding: 11px 13px; border-radius: 5px; }
+.choices button:hover:enabled { background: #fff1d4; }
+.choices button:disabled { background: transparent; border-color: var(--line); color: var(--soft); }
+.choices small { color: var(--soft); display: block; font-size: .9rem; }
+.send { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.send button { padding: 10px; text-align:center; }
+.send button:last-child:nth-child(odd) { grid-column:span 2; }
+.agenda details .choices { padding: 10px 0; }
+.news { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.truth .chart { max-width: 500px; margin-inline: auto; }
+.truth { border-top: 3px solid var(--ink); padding-top: 16px; }
+.question svg { max-width: 415px; }
+@media (max-width: 860px) {
+  .board { max-width: 610px; grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .ribbon { gap: 10px 18px; max-width: 610px; grid-template-columns: 1fr 1fr; padding-block: 8px 12px; }
+  .ribbon > div:first-child { grid-column: 1/-1; }
+  .ribbon strong { font-size: 1.12rem; }
+  .board { padding-top: 12px; }
+  .agenda { grid-row: 1; display: contents; }
+  .agenda .heading { grid-row: 1; }
+  .board .left { display: contents; }
+  .board .plot { grid-row: 2; }
+  .board .reference { grid-row: 4; }
+  .board .work { grid-row: 3; }
+  .agenda .work { margin-top: 0; }
+  .board.compact .plot { grid-row: 3; }
+  .board.compact .work { grid-row: 2; }
+}
+@media (max-width: 480px) {
+  .ledger { font-size: .83rem; }
+  .ledger th, .ledger td { padding: 7px 3px; }
+  .chart text { font-size: 15px; }
+  details table tr { display: block; padding-block: 8px; border-top: 1px solid var(--line); }
+  details table td { display: block; padding: 0; border-top: 0; }
+  details table td:nth-child(2) { font-weight: bold; }
+  .ribbon { font-size: .93rem; }
+  .agenda h1 { font-size: 1.38rem; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="live" aria-live="polite"></div>
+<noscript>遊戲需要開啟 JavaScript。</noscript>
+<script src="../record.js"></script>
+<script src="rules.js"></script>
+<script src="content.js"></script>
+<script src="../shared/shell.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
