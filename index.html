@@ -19,10 +19,12 @@ li { border-bottom: 1px solid var(--line); }
 .level h2 { font-size: 1.25rem; font-weight: 600; }
 .level p { grid-column: 2; }
 .level .state { grid-column: 3; grid-row: 1; }
-a.level { background: var(--lamp); color: var(--ink); text-decoration: none; padding: 22px 20px; margin: 0 -20px; }
-a.level h2 { font-size: 1.7rem; line-height: 1.3; }
+a.level { color: var(--pale); text-decoration: none; }
+a.level:hover { background: #1f4756; }
+a.level.next { background: var(--lamp); color: var(--ink); padding: 22px 20px; margin: 0 -20px; }
+a.level.next h2 { font-size: 1.7rem; line-height: 1.3; }
 a.level .state { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
-a.level:hover { background: #ffe0a3; }
+a.level.next:hover { background: #ffe0a3; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 section { margin-top: 40px; }
 section h2 { font-size: 1.25rem; font-weight: 600; }
@@ -51,7 +53,7 @@ footer p + p { margin-top: 8px; }
   <p class="lead">今晚由你值班。處理一場資安事件，承擔自己決定的後果，再回頭看為什麼。內容對應 iPAS 資安工程師中級的主題。</p>
   <section id="review" hidden></section>
   <ol>
-    <li><a class="level" href="level1/index.html"><span>第 1 關</span><h2>勒索之夜</h2><span class="state">開始值班</span><p>兩套系統同時被加密。先止血、先取證，還是先還原？</p></a></li>
+    <li><a class="level next" data-level="1" href="level1/index.html"><span>第 1 關</span><h2>勒索之夜</h2><span class="state">開始值班</span><p>兩套系統同時被加密。先止血、先取證，還是先還原？</p></a></li>
     <li><div class="level"><span>第 2 關</span><h2>內網迷宮</h2><span class="state">尚未開放</span><p>身分與存取、零信任、密碼</p></div></li>
     <li><div class="level"><span>第 3 關</span><h2>董事會預算</h2><span class="state">尚未開放</span><p>治理、法規、風險取捨</p></div></li>
     <li><div class="level"><span>第 4 關</span><h2>網站保衛戰</h2><span class="state">尚未開放</span><p>網站弱點與安全檢測</p></div></li>
@@ -77,16 +79,22 @@ footer p + p { margin-top: 8px; }
 (function () {
   'use strict';
   const Rec = window.Record;
-  const LEVELS = { 1: window.Content };
+  const LEVELS = window.Levels;
+  const open = [...document.querySelectorAll('a.level[data-level]')];
   const el = (id) => document.getElementById(id);
   const count = (r) => { const s = Rec.summary(r); return s.plays + ' 局、' + s.answered + ' 題'; };
   const isEmpty = (r) => count(r) === count(Rec.blank());
   const pad = (n) => String(n).padStart(2, '0');
   const date = (d) => (d.getMonth() + 1) + '/' + d.getDate();
-  const title = (w) => LEVELS[w.level].KNOWLEDGE[w.k].title;
+  const title = (w) => '第 ' + w.level + ' 關　' + LEVELS[w.level].KNOWLEDGE[w.k].title;
 
   function render() {
     const record = Rec.load();
+    const nextLevel = open.find((a) => !Rec.summary(record, Number(a.dataset.level)).plays) || open[0];
+    for (const a of open) {
+      a.classList.toggle('next', a === nextLevel);
+      a.querySelector('.state').textContent = a === nextLevel ? '開始值班' : '開始';
+    }
     const empty = isEmpty(record);
     const now = new Date();
     const s = Rec.summary(record);
@@ -98,10 +106,12 @@ footer p + p { margin-top: 8px; }
     const all = Rec.review(record).filter((w) => LEVELS[w.level] && LEVELS[w.level].KNOWLEDGE[w.k]);
     const due = all.filter((w) => w.due <= Rec.day(now));
     if (due.length) {
-      const level = due[0].level;
-      const n = Rec.pickReview(record, level, LEVELS[level].QUIZ, now).length;
+      const buttons = [...new Set(due.map((w) => w.level))].map((level) => {
+        const n = Rec.pickReview(record, level, LEVELS[level].QUIZ, now).length;
+        return '<a class="due" href="level' + level + '/index.html?review=1">第 ' + level + ' 關：做 ' + n + ' 題複習</a>';
+      });
       el('review').innerHTML = '<h2>今天該複習</h2><ul>' + due.map((w) => '<li>' + title(w) + ' <span>錯過 ' + w.wrong + ' 次' + (w.last ? '，最近一次 ' + date(new Date(w.last)) : '') + '</span></li>').join('') +
-        '</ul><div class="row"><a class="due" href="level' + level + '/index.html?review=1">做 ' + n + ' 題複習</a></div>';
+        '</ul><div class="row">' + buttons.join('') + '</div>';
     } else {
       // 日期序號以 UTC 換算，所以用 UTC 取回月日
       const next = all.length ? new Date(all[0].due * 864e5) : null;

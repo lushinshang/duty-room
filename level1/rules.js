@@ -174,9 +174,14 @@
       time += e.time; cost += e.cost;
     }
     if (!o.entryPatched && o.intrusion === null) {
-      const evidence = o.memory || o.logs;
-      time += 10 + (evidence ? 0 : 10);
-      cost += 1 + (evidence ? 0 : 1);
+      if (o.memory || o.logs) {
+        const analysis = price(o, 'analyze');
+        time += analysis.time; cost += analysis.cost;
+      } else {
+        // 取證加分析。記憶體已不可用時，只能匯出日誌再分析。
+        time += o.poweredOff || o.memoryLost ? 30 : 20;
+        cost += 2;
+      }
     }
     return { time, cost };
   }
@@ -192,7 +197,7 @@
     const { time, cost } = price(before, action);
     const step = s.history.length;
     const [kind, a, b] = action.split(':');
-    const flaw = (type, k) => s.flaws.push({ type, k, step });
+    const flaw = (type, k, detail) => s.flaws.push({ type, k, step, ...detail });
     let result = 'ok';
 
     s.time += time;
@@ -234,7 +239,7 @@
       if (sc.bad.includes(backup)) {
         result = 'damaged';
         s.checks[backup] = false;
-        flaw('restoreFailed', 'K5');
+        flaw('restoreFailed', 'K5', { knownDamaged: before.checks[backup] === false });
       } else if (i === s.dependent && s.restored[1 - i] === null) {
         result = 'dependency';
         flaw('restoreFailed', 'K7');
@@ -259,6 +264,7 @@
     let spreadNow = false;
     if (!s.spread && (s.containedAt === null ? s.time : s.containedAt) > LIMITS.contain) {
       s.spread = spreadNow = true;
+      flaw('spread', 'K1');
     }
     s.history.push({ action, start: before.time, end: s.time, cost, result, spread: spreadNow });
 
@@ -277,6 +283,21 @@
     return BACKUPS.find((b) => b > sc.intrusion && !sc.bad.includes(b));
   }
 
+  // 保留整局的實際選擇，只扣掉已做的根除加價，剩餘工作也按未擴散計價。
+  function feasibleWithoutSpread(s, minute) {
+    const normal = { ...observe(s), spread: false };
+    const base = price(normal, 'eradicate');
+    const left = minimumLeft(normal);
+    let time = s.recoveredAt ?? s.time;
+    let budget = s.budget;
+    for (const h of s.history) {
+      if (h.action !== 'eradicate') continue;
+      time -= h.end - h.start - base.time;
+      budget += h.cost - base.cost;
+    }
+    return time + left.time <= minute && left.cost <= budget;
+  }
+
   // 結算。只能在結束後呼叫，隱藏資訊從這裡才公開。
   function settle(s) {
     if (!s.ended) throw new Error('not ended');
@@ -287,6 +308,11 @@
     // 重播整局，找出「哪一步之後就來不及了」。那一步之前的還原失誤才是原因；沒有就是時間管理。
     const wasted = flaws.filter((f) => f.type === 'reinfected' || f.type === 'restoreFailed');
     const delay = (type, minute) => {
+      const spread = flaws.find((f) => f.type === 'spread');
+      if (spread && feasibleWithoutSpread(s, minute)) {
+        flaws.push({ type, k: spread.k, step: spread.step });
+        return;
+      }
       let replay = fromCombo({ id: s.scenario, controllable: s.controllable, dependent: s.dependent });
       const tooLate = s.history.findIndex((h) => {
         replay = act(replay, h.action);

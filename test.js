@@ -1,8 +1,11 @@
-// 共用紀錄的測試：node test.js
+// 共用紀錄、關卡畫面與首頁的測試：node test.js
 'use strict';
 const assert = require('node:assert/strict');
 const X = require('./record.js');
 const C = require('./level1/content.js');
+const Shell = require('./shared/shell.js');
+const fs = require('node:fs');
+const vm = require('node:vm');
 let failed = 0;
 function check(name, fn) {
   try { fn(); console.log('✓ ' + name); } catch (e) { failed++; console.log('✗ ' + name + '\n  ' + e.message); }
@@ -98,6 +101,91 @@ check('同一觀念優先出最久沒做過的題', () => {
 check('不同關卡的同名觀念分開計算', () => {
   const r = make([round(1, ['K1']), Object.assign(round(1, ['K1']), { level: 2 })], []);
   assert.equal(X.review(r).length, 2); assert.equal(X.summary(r, 1).plays, 1); assert.equal(X.summary(r).plays, 2);
+});
+
+check('共用抽題依該關的題型順序，各抽一題並避開上次的題號', () => {
+  const bank = {
+    QUIZ_TYPES: [{ id: 'multi' }, { id: 'case' }],
+    QUIZ: [
+      { id: 'C1', type: 'case' }, { id: 'M1', type: 'multi' },
+      { id: 'M12', type: 'multi' }, { id: 'C2', type: 'case' },
+    ],
+  };
+  const original = copy(bank);
+  const pick = (n, last) => Shell.pickQuiz(bank, () => n, last).map((q) => q.id);
+  assert.deepEqual(pick(0), ['M1', 'C1']);
+  assert.deepEqual(pick(0.999), ['M12', 'C2']);
+  assert.deepEqual(pick(0, ['M1', 'C2']), ['M12', 'C1']);
+  assert.deepEqual(bank, original);
+});
+check('共用判分以原選項索引比對，單選、複選都要完全相符', () => {
+  for (const q of C.QUIZ) {
+    for (let mask = 0; mask < 2 ** q.options.length; mask++) {
+      const chosen = q.options.map((_, i) => i).filter((i) => mask & (1 << i)).reverse();
+      const expected = q.answer.reduce((bits, i) => bits | (1 << i), 0);
+      assert.equal(Shell.grade(q, chosen), mask === expected, q.id + ' 選 ' + chosen);
+    }
+  }
+  assert.equal(Shell.grade({ answer: [0, 1] }, [0, 0]), false);
+});
+check('證據、連結和名詞保留純文字', () => {
+  assert.match(Shell.evidence('A & B\n<ticket@hall.example>'), /A &amp; B\n&lt;ticket@hall.example&gt;/);
+  assert.equal(Shell.link({ url: 'javascript:void(0)', name: '<字>' }), '&lt;字&gt;');
+  assert.match(Shell.glossary({ GLOSSARY: [['<代號>', 'A & B']] }), /&lt;代號&gt;.*A &amp; B/);
+});
+check('存檔格式限制題號、觀念編號和結局', () => {
+  const r = make([round(1, ['K12'])], [answer(1, 'R1', false)]);
+  for (const q of ['r1', 'RR1', 'R', 'R100']) {
+    const bad = copy(r); bad.answers[0].q = q; assert.equal(X.clean(bad), null);
+  }
+  for (const k of ['TIME', 'k1', 'K', 'K100']) {
+    const bad = copy(r); bad.rounds[0].ks = [k]; assert.equal(X.clean(bad), null);
+  }
+  for (const outcome of ['success', 'costly', 'lost']) {
+    r.rounds[0].outcome = outcome; assert.deepEqual(X.clean(r), r);
+  }
+});
+
+check('瀏覽器關卡登錄互不覆蓋，首頁逐關複習且只標示下一個開放關卡', () => {
+  const read = (name) => fs.readFileSync(__dirname + '/' + name, 'utf8');
+  const nodes = {};
+  const links = [1, 2, 3].map((level) => {
+    const state = {};
+    return { dataset: { level: String(level) }, state, querySelector: () => state,
+      classList: { toggle: (name, enabled) => { state[name] = enabled; } } };
+  });
+  let record = X.blank();
+  let render;
+  const window = {
+    Levels: { 2: C, 3: C }, Record: { ...X, load: () => record },
+    addEventListener: (event, fn) => { if (event === 'pageshow') render = fn; },
+  };
+  const document = { getElementById: (id) => nodes[id] ||= {}, querySelectorAll: () => links };
+  const browser = vm.createContext({ window, document });
+  vm.runInContext(read('level1/content.js'), browser);
+  assert.deepEqual(Object.keys(window.Levels), ['1', '2', '3']);
+  assert.equal(window.Levels[2], C);
+  assert.equal('Content' in window, false);
+  vm.runInContext(read('index.html').split('<script>')[1].split('</script>')[0], browser);
+  const next = (level) => {
+    render();
+    for (const a of links) {
+      const active = Number(a.dataset.level) === level;
+      assert.equal(a.state.next, active);
+      assert.equal(a.state.textContent, active ? '開始值班' : '開始');
+    }
+  };
+  next(1);
+  record = X.clean(OLD);
+  next(2);
+  const old = { ...round(1, ['K9', 'K10']), at: '2020-01-01T00:00:00.000Z' };
+  record.rounds.push({ ...old, level: 2 });
+  next(3);
+  assert.match(nodes.review.innerHTML, /level1\/index.html\?review=1">第 1 關：做 1 題複習/);
+  assert.match(nodes.review.innerHTML, /level2\/index.html\?review=1">第 2 關：做 2 題複習/);
+  assert.doesNotMatch(nodes.review.innerHTML, /level3\//);
+  record.rounds.push({ ...old, level: 3, ks: [] });
+  next(1);
 });
 
 console.log(failed ? '\n未通過 ' + failed + ' 項' : '\n全部通過');
