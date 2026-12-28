@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資安值班室 · 網站保衛戰</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+:root { --mono: ui-monospace, "SFMono-Regular", monospace; }
+body { overflow-wrap:anywhere; }
+.ticket { display:flex; align-items:center; width:fit-content; max-width:100%; background:var(--lamp); color:var(--ink); border-radius:10px; position:relative; }
+.ticket::before,.ticket::after { content:""; position:absolute; top:calc(50% - 9px); width:18px; height:18px; border-radius:50%; background:var(--ink); }
+.ticket::before { left:-9px; }
+.ticket::after { right:-9px; }
+.ticket b { font:800 clamp(3rem,12vw,5.6rem)/1 var(--mono); padding:22px; letter-spacing:-.08em; border-right:2px dashed var(--ink); }
+.ticket span { padding:12px 26px; font-weight:700; letter-spacing:.08em; }
+.ticket i { display:block; height:19px; margin-top:6px; background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 8px,transparent 8px 13px,var(--ink) 13px 14px,transparent 14px 16px); }
+.watch { background:var(--ink); color:white; }
+.watch .wrap { display:flex; align-items:center; flex-wrap:wrap; gap:6px 22px; padding-block:12px; }
+.watch strong { color:var(--lamp); font-size:1.23rem; }
+.watch span:last-child { margin-left:auto; }
+.ticks { display:flex; gap:5px; align-items:center; }
+.ticks i { width:18px; height:11px; border:1px solid var(--lamp); transform:skew(-12deg); }
+.ticks .lit { background:var(--lamp); }
+.desk { display:grid; grid-template-columns:minmax(0,1.04fr) minmax(0,1fr); gap:30px; padding-block:24px 60px; }
+.desk h1 { font-size:1.65rem; margin:4px 0 10px; }
+.desk h2 { margin-bottom:6px; }
+.desk p + p,.desk details p { margin-top:6px; }
+.map { margin:0 0 14px; color:white; background:var(--ink); border-radius:10px; overflow:hidden; }
+.map figcaption { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px; color:#cee2e5; padding:10px 14px; border-bottom:1px solid #42626e; font-size:.9rem; }
+.map svg { width:100%; max-width:510px; display:block; margin:auto; background:radial-gradient(#42616d .8px,transparent 1px) 0 0/14px 14px; }
+.trace { stroke:#7ad7d5; stroke-width:2.6; fill:none; stroke-linejoin:round; }
+.map text { font-size:13.5px; fill:var(--sheet); text-anchor:middle; }
+.map .flag { fill:var(--ink); font-size:13px; font-weight:600; }
+.map .nodes { stroke:var(--sheet); fill:var(--ink); stroke-width:1.7; }
+.map .lines { stroke:var(--sheet); fill:none; stroke-width:1.6; stroke-linecap:round; }
+.brief { padding:12px 15px; background:var(--sheet); border-left:5px solid var(--water); margin:10px 0 16px; }
+.receipt { margin:8px 0 16px; background:#fff7e4; padding:12px 15px; border-left:5px solid var(--lamp); }
+.report { margin-bottom:14px; }
+.report p { padding:8px 0; border-top:1px solid var(--line); }
+.report p + p { margin:0; }
+.report span { display:block; font-size:.94rem; }
+.acts { display:grid; gap:8px; margin-block:12px 18px; }
+.act { width:100%; text-align:left; color:var(--ink); border:1.5px solid var(--ink); border-radius:6px; padding:10px 13px; background:var(--sheet); line-height:1.45; }
+.act:hover { background:#fff3d6; }
+.act small { display:block; margin-top:4px; color:var(--soft); font-size:.92rem; }
+.act b { float:right; font-size:.9rem; margin-left:6px; }
+.acts details { padding:6px 0; }
+.acts summary { padding:6px 0; }
+.acts details button { margin-top:8px; }
+.acts summary span { font-weight:400; color:var(--soft); }
+.log { margin:0; padding-left:1.6em; }
+.log li { padding:9px 0; }
+.log li + li { border-top:1px dashed var(--line); }
+.truth { background:var(--sheet); padding:14px; }
+.truth p + p { border-top:1px dashed var(--line); margin-top:10px; padding-top:10px; }
+.question svg { font-size:17px; max-width:410px; }
+.question .evidence { white-space:pre-wrap; overflow-wrap:anywhere; }
+.page table { table-layout:fixed; }
+.page td:first-child { width:5.1em; }
+.page td:nth-child(2) { width:33%; }
+@media (max-width:800px) {
+  .desk { grid-template-columns:minmax(0,1fr); gap:14px; padding-top:14px; }
+  .watch .wrap { gap:4px 10px; }
+  .watch strong { font-size:1rem; }
+  .ticks { display:none; }
+  .map svg { max-width:385px; }
+  .map figcaption { font-size:.86rem; padding:7px 10px; }
+  .desk h1 { font-size:1.4rem; }
+  .question { padding:14px; }
+  .page td { font-size:.9rem; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="live" aria-live="polite"></div>
+<noscript>請開啟 JavaScript 進入值班室。</noscript>
+<script src="../record.js"></script>
+<script src="rules.js"></script>
+<script src="content.js"></script>
+<script src="../shared/shell.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+[
+  {"k":"K1","find":"flaws.push(flaw);","replace":"if (k !== 'K1') flaws.push(flaw);"},
+  {"k":"K2","find":"flaws.push(flaw);","replace":"if (k !== 'K2') flaws.push(flaw);"},
+  {"k":"K3","find":"flaws.push(flaw);","replace":"if (k !== 'K3') flaws.push(flaw);"},
+  {"k":"K4","find":"flaws.push(flaw);","replace":"if (k !== 'K4') flaws.push(flaw);"},
+  {"k":"K5","find":"flaws.push(flaw);","replace":"if (k !== 'K5') flaws.push(flaw);"},
+  {"k":"K6","find":"flaws.push(flaw);","replace":"if (k !== 'K6') flaws.push(flaw);"},
+  {"k":"K7","find":"flaws.push(flaw);","replace":"if (k !== 'K7') flaws.push(flaw);"},
+  {"k":"K8","find":"flaws.push(flaw);","replace":"if (k !== 'K8') flaws.push(flaw);"},
+  {"k":"recovery","find":"prior === 'partial' || prior === 'filter'","replace":"prior === 'partial' || (prior === 'filter' && evidence === 'public')"},
+  {"k":"withdrawn","find":"if (!withdrawn) add('K7',8,'cancel','sale');","replace":"add('K7',8,'cancel','sale');"},
+  {"k":"smoke","find":"!selling && s.test === 'retest' && residual.length > 0","replace":"!selling && residual.length > 0"},
+  {"k":"leak","find":"night:s.combo.night, scans:s.scans.slice()","replace":"hint:s.combo.first, night:s.combo.night, scans:s.scans.slice()"}
+]
