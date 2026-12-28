@@ -1,0 +1,47 @@
+[
+  {
+    "k": "K1",
+    "find": "const fault = (k,type,effect,why)=>flaws.push({k,step,type,effect,why});",
+    "replace": "const fault = (k,type,effect,why)=>k!=='K1' && flaws.push({k,step,type,effect,why});"
+  },
+  {
+    "k": "K2",
+    "find": "if (step===11 && a!=='keep' && resetTools[a]!==o.remaining)",
+    "replace": "if (step===11 && o.time<=o.deadline && a!=='keep' && resetTools[a]!==o.remaining)"
+  },
+  {
+    "k": "K3",
+    "find": "const fault = (k,type,effect,why)=>flaws.push({k,step,type,effect,why});",
+    "replace": "const fault = (k,type,effect,why)=>k!=='K3' && flaws.push({k,step,type,effect,why});"
+  },
+  {
+    "k": "K4",
+    "find": "const fault = (k,type,effect,why)=>flaws.push({k,step,type,effect,why});",
+    "replace": "const fault = (k,type,effect,why)=>k!=='K4' && flaws.push({k,step,type,effect,why});"
+  },
+  {
+    "k": "K5",
+    "find": "if (a==='scope:none' && o.belt[1]==='1')",
+    "replace": "if (a==='scope:none' && o.belt[1]==='1' && !flaws.some(f=>f.k==='TIME'))"
+  },
+  {
+    "k": "K6",
+    "find": "const fault = (k,type,effect,why)=>flaws.push({k,step,type,effect,why});",
+    "replace": "const fault = (k,type,effect,why)=>k!=='K6' && flaws.push({k,step,type,effect,why});"
+  },
+  {
+    "k": "K7",
+    "find": "const fault = (k,type,effect,why)=>flaws.push({k,step,type,effect,why});",
+    "replace": "const fault = (k,type,effect,why)=>k!=='K7' && flaws.push({k,step,type,effect,why});"
+  },
+  {
+    "k": "K8",
+    "find": "const fault = (k,type,effect,why)=>flaws.push({k,step,type,effect,why});",
+    "replace": "const fault = (k,type,effect,why)=>k!=='K8' && flaws.push({k,step,type,effect,why});"
+  },
+  {
+    "k": "leak",
+    "find": "step, time:s.time, deadline:14, ended:s.ended, history, belt,",
+    "replace": "step, time:s.time, deadline:14, ended:s.ended, history, belt, origin:s.combo.hidden,"
+  }
+]
